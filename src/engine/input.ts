@@ -51,6 +51,29 @@ export class Keys {
 // Keys that would otherwise scroll the page.
 const BLOCKED = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'])
 
+/**
+ * Reads the first connected gamepad and feeds it into `keys` as extra key codes:
+ * PadUp, PadDown, PadLeft, PadRight (d-pad or left stick), PadA (bottom face
+ * button) and PadStart. Call once per update, before reading `keys`.
+ */
+export function pollGamepad(keys: Keys): void {
+  const pad = navigator.getGamepads?.().find((p) => p !== null)
+  if (!pad) return
+  const button = (i: number) => pad.buttons[i]?.pressed ?? false
+  const [x = 0, y = 0] = pad.axes
+  setKey(keys, 'PadUp', button(12) || y < -0.5)
+  setKey(keys, 'PadDown', button(13) || y > 0.5)
+  setKey(keys, 'PadLeft', button(14) || x < -0.5)
+  setKey(keys, 'PadRight', button(15) || x > 0.5)
+  setKey(keys, 'PadA', button(0))
+  setKey(keys, 'PadStart', button(9))
+}
+
+function setKey(keys: Keys, code: string, down: boolean): void {
+  if (down) keys.press(code)
+  else keys.release(code)
+}
+
 /** Feeds the browser's keyboard events into `keys`. Returns a function that disconnects it. */
 export function listenToKeyboard(keys: Keys, target: Window = window): () => void {
   const onKeyDown = (event: KeyboardEvent) => {
