@@ -59,7 +59,7 @@ src/
     elevator.ts    the elevator in each shaft
     game.ts        screens, mission clock, cards, codes, dying and winning
   render/          drawing
-    agent.ts       the agent, drawn from a stick skeleton
+    agent.ts       the agent: a skeleton filled in with solid limbs
     sprites.ts     pixel art for robots, the orb and furniture
     rock.ts        generated cobblestone rock for the shafts
     drawRoom.ts, drawShaft.ts, drawScreens.ts, draw.ts

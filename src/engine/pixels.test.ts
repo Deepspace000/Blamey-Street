@@ -32,6 +32,24 @@ describe('Pixels', () => {
     expect(image.data.every((c) => c === 0)).toBe(true)
   })
 
+  it('fills a polygon by the middles of its pixels', () => {
+    const image = new Pixels(6, 6)
+    image.polygon([{ x: 1, y: 1 }, { x: 5, y: 1 }, { x: 5, y: 4 }, { x: 1, y: 4 }], RED)
+    const filled = [...image.data].filter((c) => c === RED).length
+    expect(filled).toBe(4 * 3)
+    expect(image.get(1, 1)).toBe(RED)
+    expect(image.get(0, 0)).toBe(0)
+    expect(image.get(5, 4)).toBe(0)
+  })
+
+  it('draws a limb from one point to another', () => {
+    const image = new Pixels(12, 5)
+    image.limb({ x: 2, y: 2.5 }, { x: 10, y: 2.5 }, 3, 1, RED)
+    expect(image.get(2, 2)).toBe(RED)
+    expect(image.get(10, 2)).toBe(RED)
+    expect(image.get(6, 0)).toBe(0)
+  })
+
   it('outlines shapes without covering them', () => {
     const image = new Pixels(3, 3)
     image.set(1, 1, RED)

@@ -91,6 +91,46 @@ export class Pixels {
     }
   }
 
+  /** Fills a convex polygon: every pixel whose middle is inside it. */
+  polygon(points: readonly { x: number; y: number }[], color: number): void {
+    const ys = points.map((p) => p.y)
+    for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+      const middle = y + 0.5
+      let left = Infinity
+      let right = -Infinity
+      points.forEach((a, i) => {
+        const b = points[(i + 1) % points.length]
+        if ((a.y <= middle && b.y > middle) || (b.y <= middle && a.y > middle)) {
+          const x = a.x + ((middle - a.y) / (b.y - a.y)) * (b.x - a.x)
+          left = Math.min(left, x)
+          right = Math.max(right, x)
+        }
+      })
+      for (let x = Math.ceil(left - 0.5); x <= Math.floor(right - 0.5); x++) this.set(x, y, color)
+    }
+  }
+
+  /**
+   * Fills a tapered bar from a to b, `startWidth` pixels wide at a and
+   * `endWidth` at b, with rounded ends. Good for arms and legs.
+   */
+  limb(a: { x: number; y: number }, b: { x: number; y: number }, startWidth: number, endWidth: number, color: number): void {
+    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    const nx = -(b.y - a.y) / length
+    const ny = (b.x - a.x) / length
+    this.polygon(
+      [
+        { x: a.x + (nx * startWidth) / 2, y: a.y + (ny * startWidth) / 2 },
+        { x: b.x + (nx * endWidth) / 2, y: b.y + (ny * endWidth) / 2 },
+        { x: b.x - (nx * endWidth) / 2, y: b.y - (ny * endWidth) / 2 },
+        { x: a.x - (nx * startWidth) / 2, y: a.y - (ny * startWidth) / 2 },
+      ],
+      color,
+    )
+    this.disc(a.x, a.y, startWidth / 2, color)
+    this.disc(b.x, b.y, endWidth / 2, color)
+  }
+
   /** Copies `image` onto this one with its top-left corner at (x, y). Transparent pixels are skipped. */
   draw(image: Pixels, x: number, y: number): void {
     for (let j = 0; j < image.height; j++) {

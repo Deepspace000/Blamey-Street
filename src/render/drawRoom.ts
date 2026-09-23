@@ -25,7 +25,7 @@ export function drawRoom(ctx: CanvasRenderingContext2D, game: Game, art: Art, ti
   drawFurniture(ctx, room, art, time)
   drawRobots(ctx, room, time)
   if (room.orb) drawOrb(ctx, art, room.orb.x, room.orb.y, room.asleep)
-  drawAgent(ctx, game.player, time)
+  drawAgent(ctx, game.player)
   drawSearchBar(ctx, game.player)
 }
 
@@ -142,8 +142,8 @@ function drawOrb(ctx: CanvasRenderingContext2D, art: Art, x: number, y: number, 
   if (!asleep) drawSparks(ctx, Math.round(x), Math.round(y), 3)
 }
 
-function drawAgent(ctx: CanvasRenderingContext2D, player: Player, time: number): void {
-  const frame = agentFrame(player, time)
+function drawAgent(ctx: CanvasRenderingContext2D, player: Player): void {
+  const frame = agentFrame(player)
   if (frame) ctx.drawImage(frame, Math.round(player.x) - FEET_X, Math.round(player.y) - FEET_Y - 1)
 }
 

@@ -42,8 +42,11 @@ export type PlayerEvent =
 /** Parts of the jump (0 to 1) spent taking off and landing. In between, the agent is tucked into a ball. */
 export const TUCK_START = 0.12
 export const TUCK_END = 0.88
+/** The feet leave the ground this far into the jump, and touch down again here. */
+const LIFT_OFF = 0.06
+const TOUCH_DOWN = 0.9
 /** Pixels run per full stride (two steps). */
-const STRIDE = 26
+const STRIDE = 30
 /** Getting this close to the screen edge through a door leaves the room. */
 const EXIT_MARGIN = 2
 
@@ -144,7 +147,7 @@ export class Player implements Target {
         this.updateSearch(dt, controls, room, events)
         break
       case 'jump':
-        this.updateJump(room, events)
+        this.updateJump(dt, room, events)
         break
       case 'fall':
         this.updateFall(dt, room, events)
@@ -230,20 +233,21 @@ export class Player implements Target {
     }
   }
 
-  private updateJump(room: Room, events: PlayerEvent[]): void {
+  private updateJump(dt: number, room: Room, events: PlayerEvent[]): void {
     // Position comes from the progress, so every jump covers exactly the same distance.
     const t = Math.min(1, this.time / JUMP_TIME)
     const done = t > 1 - 1e-6
     const { min, max } = room.limits(levelAt(this.jumpY))
     this.x = clamp(this.jumpX + this.facing * JUMP_SPEED * JUMP_TIME * (done ? 1 : t), min, max)
-    this.y = done ? this.jumpY : this.jumpY - JUMP_HEIGHT * 4 * t * (1 - t)
-    if (this.leaving(events) || !done) return
-    if (room.support(this.x, this.y)) {
-      this.setState('stand')
-      events.push({ type: 'land' })
-    } else {
-      this.startFall(this.facing * JUMP_SPEED)
+    // A gather on the ground, an arc through the air, then a landing crouch on the ground.
+    const air = clamp((t - LIFT_OFF) / (TOUCH_DOWN - LIFT_OFF), 0, 1)
+    this.y = this.jumpY - JUMP_HEIGHT * 4 * air * (1 - air)
+    if (this.leaving(events)) return
+    if (t >= TOUCH_DOWN) {
+      if (!room.support(this.x, this.y)) return this.startFall(this.facing * JUMP_SPEED)
+      if ((this.time - dt) / JUMP_TIME < TOUCH_DOWN) events.push({ type: 'land' })
     }
+    if (done) this.setState('stand')
   }
 
   private startFall(vx: number): void {
